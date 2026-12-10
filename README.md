@@ -16,5 +16,18 @@ python scripts/catalog.py <원본 폴더>   # data/catalog.json
 python scripts/extract.py                # data/text/*.json
 python scripts/build.py                  # public/
 npx pagefind --site public --force-language en
-firebase deploy --only hosting:2026alljh
+FIREBASE_HOSTING_UPLOAD_CONCURRENCY=4 firebase deploy --only hosting:2026alljh   # 동시 업로드를 줄여야 끊기지 않음
+```
+
+## 지침 챗봇
+
+모든 페이지 오른쪽 아래 "💬 지침에 물어보기" → `functions/main.py`(Firebase Functions, 서울 리전)의 `chat` 함수.
+Claude(`claude-opus-5-5`)가 `search_docs`·`read_pages` 도구로 `functions/index.db`(SQLite FTS5 색인)에서 근거 쪽을 찾아 읽고,
+답에 `[[문서:쪽]]`을 달면 화면에서 해당 쪽 링크로 바뀝니다. IP당 하루 30문항, 인스턴스당 하루 800문항 제한(인스턴스 최대 3개).
+
+```bash
+python scripts/build_index.py                      # functions/index.db, functions/docs.json
+cd functions && py -3.13 -m venv venv && venv/Scripts/pip install -r requirements.txt && cd ..
+firebase functions:secrets:set ANTHROPIC_API_KEY   # 조직 API 키 입력 (Blaze 요금제 필요)
+firebase deploy --only functions
 ```

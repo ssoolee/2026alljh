@@ -135,4 +135,8 @@
     };
     addEventListener("hashchange", mark); mark();
   }
+
+  /* 지침 챗봇 */
+  const cs = document.createElement("script");
+  cs.src = "/assets/chat.js"; cs.defer = true; document.body.append(cs);
 })();
