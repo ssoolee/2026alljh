@@ -14,6 +14,7 @@ https://2026alljh.web.app
 pip install pymupdf pyhwp
 python scripts/catalog.py <원본 폴더>   # data/catalog.json
 python scripts/extract.py                # data/text/*.json
+python scripts/ocr.py d074               # 스캔본 OCR (Windows 한국어 OCR, extract.py 뒤에 다시 실행)
 python scripts/build.py                  # public/
 npx pagefind --site public --force-language en
 FIREBASE_HOSTING_UPLOAD_CONCURRENCY=4 firebase deploy --only hosting:2026alljh   # 동시 업로드를 줄여야 끊기지 않음

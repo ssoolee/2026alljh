@@ -73,7 +73,10 @@ def doc_pages(d, txt):
     nparts = 1 if scanned else (total + PER - 1) // PER
     out_dir = PUB / "docs" / d["id"]
     out_dir.mkdir(parents=True, exist_ok=True)
+    ocr = set(txt.get("ocr_pages", []))
     pages_label = f"{total}{unit}" if not scanned else "스캔본"
+    if ocr:
+        pages_label += " · OCR"
 
     def href(k):
         return f"/docs/{d['id']}/" + ("" if k == 1 else f"p{k}.html")
@@ -104,10 +107,15 @@ def doc_pages(d, txt):
                 text = (f"<pre>{e(p)}</pre>" if len(p) >= 30 else
                         (f"<pre>{e(p)}</pre>" if p else "") +
                         '<p class="none">이 쪽에는 글자가 거의 없습니다(표지·그림·표 이미지일 수 있음). 원문으로 확인하세요.</p>')
+                if n in ocr:
+                    view += '<span class="ocr" data-pagefind-ignore title="스캔 이미지를 글자 인식(OCR)으로 읽은 쪽">OCR</span>'
                 secs.append(f'<section class="page"><h3 id="p-{n}"><span class="n">{n}{unit}</span>{view}'
                             f'<button data-pagefind-ignore type="button" data-copy="p-{n}">링크 복사</button></h3>{text}</section>')
                 links.append(f'<a href="#p-{n}">{n}</a>')
             body = "".join(secs)
+            if ocr:
+                body = ('<div class="notice" data-pagefind-ignore>이 문서는 스캔 이미지라서 <b>글자 인식(OCR)</b>으로 텍스트를 만들었습니다. '
+                        '글자가 틀리거나 빠진 곳이 많을 수 있으니 반드시 원문으로 확인하세요.</div>') + body
             toc = f'<nav class="toc" aria-label="{unit} 목차"><b>{rng}</b>{"".join(links)}</nav>'
 
         pager = ""
