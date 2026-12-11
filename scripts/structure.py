@@ -84,7 +84,14 @@ def analyse(doc_id):
         raw = [(pno, page.rect.height, page_lines(page), find_tables(page)) for pno, page in enumerate(doc, 1)]
         CACHE.mkdir(parents=True, exist_ok=True)
         cache.write_bytes(gzip.compress(SURR.sub("", json.dumps(raw, ensure_ascii=False)).encode()))
+    # OCR로 다시 읽은 쪽(글꼴이 깨진 쪽 등)은 PDF 글자 조각 대신 OCR 줄을 문단으로 쓴다
+    tpath = ROOT / "data" / "text" / f"{doc_id}.json"
+    txt = json.loads(tpath.read_text(encoding="utf-8")) if tpath.exists() else {}
+    ocr = set(txt.get("ocr_pages", []))
     for pno, ph, lines, tables in raw:
+        if pno in ocr:
+            pages.append((pno, ph, None, []))
+            continue
         pages.append((pno, ph, lines, tables))
         for y0, x0, x1, size, bold, text, bi, y1 in lines:
             sizes[size] += len(text)
@@ -106,7 +113,12 @@ def analyse(doc_id):
     repeated = {k for k, n in edge.items() if n >= max(3, len(doc) * 0.15) and k}
 
     blocks = []
-    for pno, ph, lines, tables in pages:
+    for k, (pno, ph, lines, tables) in enumerate(pages):
+        if lines is None:  # OCR 쪽: 줄마다 본문 크기 문단으로
+            ol = [t.strip() for t in (txt["pages"][pno - 1] or "").split("\n") if t.strip()]
+            lines = [(ph * (0.1 + 0.8 * i / max(1, len(ol))), 0, 1, body, False, t, 0,
+                      ph * (0.1 + 0.8 * i / max(1, len(ol))) + 1) for i, t in enumerate(ol)]
+            pages[k] = (pno, ph, lines, tables)
         items = []  # (y, kind, payload)
         for bbox, rows in tables:
             items.append((bbox[1], "table", rows))

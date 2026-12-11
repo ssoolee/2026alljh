@@ -8,6 +8,8 @@ OUT = Path(__file__).resolve().parent.parent / "data" / "catalog.json"
 DOC_EXT = {".pdf", ".hwp", ".hwpx"}
 REL_EXT = {".xlsx", ".xlsm"}
 SKIP_EXT = {".jpg", ".jpeg", ".png"}
+# 사이트에서 뺀 자료(폴더 번호). id를 매긴 뒤에 빼서 다른 문서 주소가 바뀌지 않게 한다.
+EXCLUDE_FOLDERS = {"370905"}  # d070 보도자료(2027년 보건복지부 예산안 발표)
 TEXT_PRIORITY = {".pdf": 0, ".hwpx": 1, ".hwp": 2}
 
 # 이름이 달라도 같은 문서로 묶을 파일: (폴더, 파일명) -> (폴더, 대상 파일명)
@@ -118,6 +120,7 @@ def main():
         d["id"] = f"d{i:03d}"
         for j, f in enumerate(d["files"] + d["errata"]):
             f["key"] = f"{d['id']}-{j}.{f['ext']}"
+    out = [d for d in out if d["folder"] not in EXCLUDE_FOLDERS]
     for i, r in enumerate(related, 1):
         r["key"] = f"x{i:03d}.{r['ext']}"
         r["category"] = "계산기·엑셀자료"

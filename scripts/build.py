@@ -229,8 +229,68 @@ def doc_hero(d, sub, label):
 </div></section>"""
 
 
-def doc_nav(d, active, has_read, has_pages):
+# ── 첫 화면 "한눈에 보기" (data/hero/<id>.json) ──────────────────────────
+HERO_SECS = [("criteria", "✅ 선정기준"), ("support", "🎁 지원내용"), ("flow", "🔀 업무흐름도"),
+             ("roles", "👥 담당공무원의 역할"), ("cautions", "⚠️ 업무 유의사항"), ("contacts", "☎ 문의처")]
+
+
+def load_hero(d_id):
+    p = ROOT / "data" / "hero" / f"{d_id}.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def hero_board(d_id, hb, unit):
+    def pg(it):
+        p = it.get("p")
+        return f' <a class="hp" href="{text_href(d_id, p)}" title="원문 {p}{unit} 텍스트로">{p}{unit}</a>' if p else ""
+
+    def items(key):
+        return "".join(f"<li>{e(it['t'])}{pg(it)}</li>" for it in hb.get(key, []))
+
+    secs = {k: t for k, t in HERO_SECS}
+    have = [k for k, _ in HERO_SECS if hb.get(k)]
+    chips = "".join(f'<a href="#h-{k}">{secs[k]}</a>' for k in have) + '<a href="#toc">📑 본문 목차</a>'
+    out = [f'<section class="hboard" id="hero" aria-label="한눈에 보기"><div class="hb-top"><h2>한눈에 보기</h2>'
+           f'<p class="hb-sum">{e(hb.get("summary", ""))}</p><nav class="hb-chips">{chips}</nav>'
+           f'<p class="hb-note">지침 본문을 요약한 것입니다. 쪽 번호를 누르면 원문 텍스트로 가니, 업무 처리 전에 꼭 원문을 확인하세요.</p></div>']
+    two = []
+    for k in ("criteria", "support"):
+        if hb.get(k):
+            two.append(f'<section class="hcard" id="h-{k}"><h3>{secs[k]}</h3><ul class="hlist">{items(k)}</ul></section>')
+    if two:
+        out.append(f'<div class="hb-two">{"".join(two)}</div>')
+    if hb.get("flow"):
+        steps = "".join(
+            f'<li class="fstep"><span class="fn">{i}</span><div><b>{e(it.get("step", ""))}</b>'
+            + (f'<span class="fwho">{e(it["who"])}</span>' if it.get("who") else "")
+            + f'<p>{e(it.get("d", ""))}{pg(it)}</p></div></li>'
+            for i, it in enumerate(hb["flow"], 1))
+        out.append(f'<section class="hcard" id="h-flow"><h3>{secs["flow"]}</h3><ol class="flow">{steps}</ol></section>')
+    if hb.get("roles"):
+        cards = "".join(
+            f'<div class="role"><h4>{e(it.get("who", ""))}{pg(it)}</h4><ul>'
+            + "".join(f"<li>{e(x)}</li>" for x in it.get("items", [])) + "</ul></div>"
+            for it in hb["roles"])
+        out.append(f'<section class="hcard" id="h-roles"><h3>{secs["roles"]}</h3><div class="roles">{cards}</div></section>')
+    if hb.get("cautions"):
+        out.append(f'<section class="hcard warnc" id="h-cautions"><h3>{secs["cautions"]} '
+                   f'<small>{len(hb["cautions"])}가지</small></h3><ol class="cautions">{items("cautions")}</ol></section>')
+    if hb.get("contacts"):
+        def tel(t):
+            return " · ".join(f'<a href="tel:{re.sub(r"[^0-9]", "", x)}">{e(x.strip())}</a>'
+                              for x in re.split(r"[,/]", t) if x.strip())
+        rows = "".join(f'<tr><td>{e(it.get("org", ""))}</td><td>{e(it.get("topic", ""))}</td>'
+                       f'<td class="tel">{("팩스 " + e(it.get("tel", ""))) if it.get("fax") else tel(it.get("tel", ""))}</td><td>{pg(it)}</td></tr>' for it in hb["contacts"])
+        out.append(f'<section class="hcard" id="h-contacts"><h3>{secs["contacts"]}</h3><div class="tw"><table class="ctab">'
+                   f'<thead><tr><th>기관·부서</th><th>업무</th><th>전화</th><th>근거</th></tr></thead><tbody>{rows}</tbody></table></div></section>')
+    out.append("</section>")
+    return "".join(out)
+
+
+def doc_nav(d, active, has_read, has_pages, has_hero=False):
     tabs = [("home", f"/docs/{d['id']}/", "🏠 문서 홈")]
+    if has_hero:
+        tabs = [("home", f"/docs/{d['id']}/#hero", "🏠 한눈에 보기"), ("toc", f"/docs/{d['id']}/#toc", "📑 본문 목차")]
     if has_read:
         tabs.append(("read", f"/docs/{d['id']}/read/1", "📖 읽기 모드"))
     tabs.append(("text", f"/docs/{d['id']}/text/", "📝 텍스트"))
@@ -270,18 +330,20 @@ def build_doc(d, txt, st):
         quick.append(f'<a class="qcard" href="/docs/{d_id}/view"><b>🖼 원문 낱장</b><span>원문을 한 쪽씩 넘겨 보고 쪽별 PDF 내려받기</span></a>')
     quick.append(f'<a class="qcard" href="#dl"><b>⬇ 전체 내려받기</b><span>{" · ".join(dict.fromkeys(f["ext"].upper() for f in d["files"]))} 원본 파일</span></a>')
     cover = (f'<img class="cover" src="/pages/{d_id}/1.webp" alt="{e(d["title"])} 표지" loading="lazy">' if has_pages else "")
+    hb = load_hero(d_id)
+    board = hero_board(d_id, hb, unit) if hb else ""
     if has_read:
-        toc_html = f'<section class="card2"><h2 class="h2c">📑 목차</h2>{toc_tree(entries, d_id)}</section>'
+        toc_html = f'<section class="card2" id="toc"><h2 class="h2c">📑 본문 목차</h2>{toc_tree(entries, d_id)}</section>'
     else:
         parts = (total + PER - 1) // PER
-        toc_html = ('<section class="card2"><h2 class="h2c">📑 쪽 구간</h2><div class="parts">' +
+        toc_html = ('<section class="card2" id="toc"><h2 class="h2c">📑 쪽 구간</h2><div class="parts">' +
                     "".join(f'<a href="{text_href(d_id, (k - 1) * PER + 1)}">{(k - 1) * PER + 1}–{min(k * PER, total)}{unit}</a>'
                             for k in range(1, parts + 1)) + '</div><p class="muted">이 문서는 목차를 자동으로 만들지 못해 쪽 구간으로 보여 줍니다.</p></section>')
     sub = f'<div class="dh-acts">{"".join(quick[:1]).replace("qcard", "btn big white")}{dl_buttons(d, "btn big ghost")}</div>'
     write(out / "index.html", f"""{head(d['title'] + ' | ' + SITE, d['title'] + ' — 목차, 읽기 모드, 텍스트, 원문', d['category'])}
-<body class="dochome">{topbar(d)}{doc_hero(d, sub, label)}{doc_nav(d, "home", has_read, has_pages)}
+<body class="dochome">{topbar(d)}{doc_hero(d, sub, label)}{doc_nav(d, "home", has_read, has_pages, bool(hb))}
 <main class="wrap dh-main" id="dochome" data-id="{d_id}" data-per="{PER}">
-{errata}
+{errata}{board}
 <div class="dh-grid"><div>{toc_html}</div>
 <aside><div class="quick">{"".join(quick)}</div>{cover}
 <section class="card2" id="dl"><h2 class="h2c">⬇ 원본 내려받기</h2><div class="dl">{dl_buttons(d)}</div></section></aside></div>
@@ -354,7 +416,7 @@ def build_doc(d, txt, st):
                 links.append(f'<a href="#p-{n}">{n}</a>')
             body = "".join(secs)
             if ocr:
-                body = ('<div class="notice" data-pagefind-ignore>이 문서는 스캔 이미지라서 <b>글자 인식(OCR)</b>으로 텍스트를 만들었습니다. '
+                body = ('<div class="notice" data-pagefind-ignore>' + ('이 문서는 스캔 이미지라서' if len(ocr) >= total * 0.95 else f'글자가 깨진 일부 쪽({len(ocr)}{unit})은') + ' <b>글자 인식(OCR)</b>으로 텍스트를 만들었습니다. '
                         '글자가 틀리거나 빠진 곳이 많을 수 있으니 반드시 원문으로 확인하세요.</div>') + body
             toc = f'<nav class="toc" aria-label="{unit} 목차"><b>{rng}</b>{"".join(links)}</nav>'
         pager = ""
