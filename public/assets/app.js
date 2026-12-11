@@ -77,7 +77,7 @@
   /* 홈 */
   const home = $("#home");
   if (home) {
-    const input = $("#q"), out = $("#found"), cards = $$(".card[data-title]");
+    const input = $("#q"), out = $("#found"), cards = $$(".dcard[data-title]");
     const sections = $$("[data-sec]");
     let cat = "전체", timer;
     const norm = s => s.replace(/\s+/g, "").toLowerCase();
@@ -89,7 +89,7 @@
         const ok = (cat === "전체" || c.dataset.cat === cat) && (!q || norm(c.dataset.title).includes(q));
         c.hidden = !ok; if (ok) n++;
       });
-      sections.forEach(s => { s.hidden = !$$(".card", s).some(c => !c.hidden); });
+      sections.forEach(s => { s.hidden = !$$(".dcard", s).some(c => !c.hidden); });
       $("#count").textContent = n;
     };
     const go = () => {
@@ -101,9 +101,9 @@
     };
     input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(go, 300); });
     $("#qform").addEventListener("submit", e => { e.preventDefault(); clearTimeout(timer); go(); });
-    $$(".chip").forEach(c => c.addEventListener("click", () => {
+    $$(".tile").forEach(c => c.addEventListener("click", () => {
       cat = c.dataset.cat;
-      $$(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
+      $$(".tile").forEach(x => x.setAttribute("aria-pressed", x === c));
       filter();
     }));
     $$("[data-q]").forEach(b => b.addEventListener("click", () => { input.value = b.dataset.q; go(); }));
@@ -120,7 +120,7 @@
       e.preventDefault();
       const n = Math.max(1, Math.min(+total, parseInt(jump.value, 10) || 1));
       const part = Math.ceil(n / +per);
-      location.href = `/docs/${id}/${part === 1 ? "" : "p" + part + ".html"}#p-${n}`;
+      location.href = `/docs/${id}/text/${part === 1 ? "" : "p" + part}#p-${n}`;
     });
     const fbox = $("#findout");
     $("#findform")?.addEventListener("submit", e => {
@@ -135,6 +135,18 @@
     };
     addEventListener("hashchange", mark); mark();
   }
+
+
+  /* 문서 홈: 예전 텍스트 링크(#p-N)로 들어오면 텍스트 보기로 */
+  const dh = $("#dochome");
+  if (dh) {
+    const m = location.hash.match(/^#p-(\d+)$/);
+    if (m) {
+      const n = +m[1], part = Math.ceil(n / +dh.dataset.per);
+      location.replace(`/docs/${dh.dataset.id}/text/${part === 1 ? "" : "p" + part}#p-${n}`);
+    }
+  }
+  if (location.hash === "#q") addEventListener("load", () => $("#q")?.focus());
 
   /* 지침 챗봇 */
   const cs = document.createElement("script");

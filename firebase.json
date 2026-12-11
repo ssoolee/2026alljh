@@ -34,6 +34,22 @@
             "value": "public, max-age=3600"
           }
         ]
+      },
+      {
+        "source": "/pages/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      }
+    ],
+    "redirects": [
+      {
+        "regex": "^/docs/(d\\d{3})/p(\\d+)(?:\\.html)?$",
+        "destination": "/docs/:1/text/p:2",
+        "type": 301
       }
     ]
   },
