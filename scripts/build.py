@@ -398,7 +398,7 @@ def build_doc(d, txt, st):
 <button class="btn" id="vfit" title="화면 맞춤 바꾸기">⤢ 맞춤</button>
 <a class="btn" id="vtext">📝 이 쪽 텍스트</a>
 {f'<a class="btn" id="vread">📖 읽기 모드</a>' if has_read else ''}
-<a class="btn pri" id="vpdf" download>⬇ 이 쪽 PDF</a>
+{'<a class="btn pri" id="vpdf" target="_blank" rel="noopener">📄 PDF에서 이 쪽 열기</a>' if pdf else ''}
 {f'<a class="btn" href="/files/{pdf["key"]}" download="{e(pdf["name"])}">⬇ 전체 PDF <small>({size(pdf["size"])})</small></a>' if pdf else ''}
 </div>
 <div class="vstage"><img id="vimg" alt="원문 쪽 이미지"></div>

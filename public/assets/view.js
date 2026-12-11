@@ -1,4 +1,4 @@
-/* 원문 낱장 보기: #쪽번호, ◀▶·키보드, 썸네일, 쪽별 PDF 내려받기 */
+/* 원문 낱장 보기: #쪽번호, ◀▶·키보드, 썸네일, 전체 PDF의 해당 쪽 열기 */
 (() => {
   const v = document.getElementById("view");
   const id = v.dataset.id, N = +v.dataset.n, PER = +v.dataset.per;
@@ -26,8 +26,7 @@
     img.alt = `원문 ${n}쪽`;
     num.value = n;
     const pdf = document.getElementById("vpdf");
-    pdf.href = `/pages/${id}/${n}.pdf`;
-    pdf.setAttribute("download", `${id}-${n}쪽.pdf`);
+    if (pdf) pdf.href = `${v.dataset.pdf}#page=${n}`;
     const part = Math.ceil(n / PER);
     document.getElementById("vtext").href = `/docs/${id}/text/${part === 1 ? "" : "p" + part}#p-${n}`;
     const rd = document.getElementById("vread");

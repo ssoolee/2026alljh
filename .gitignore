@@ -6,3 +6,5 @@ functions/index.db
 __pycache__/
 *.env
 .playwright-mcp/
+public/pages/
+data/struct/raw/

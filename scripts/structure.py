@@ -8,7 +8,7 @@
 사용: python scripts/structure.py d032 d035   (인자 없으면 PDF가 있는 문서 전부)
 """
 import collections, gzip, json, re, sys
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 import pymupdf
@@ -18,6 +18,7 @@ OUT = ROOT / "data" / "struct"
 CACHE = OUT / "raw"
 
 BULLET = re.compile(r"^\s*([○●◦•∙·□■▪▫◆◇▶▷►☞※\*\-–—]|[①-⑳]|[ⓐ-ⓩ]|[가-하]\.|\(?[0-9]{1,2}[.)]|\([가-하]\)|[ⅰ-ⅹⅠ-Ⅹ]\.?)\s*")
+SURR = re.compile(r"[\ud800-\udfff]")
 NOISE = re.compile(r"[\s\d\-–·|╷ⅰ-ⅹivxlcIVXLC]+")
 
 
@@ -36,7 +37,7 @@ def page_lines(page):
             spans = [s for s in l["spans"] if s["text"].strip()]
             if not spans:
                 continue
-            text = "".join(s["text"] for s in l["spans"]).strip()
+            text = SURR.sub("", "".join(s["text"] for s in l["spans"])).strip()  # 깨진 글자(짝 없는 서로게이트) 빼기
             # 줄의 대표 크기 = 글자 수가 가장 많은 span의 크기
             main = max(spans, key=lambda s: len(s["text"].strip()))
             bold = bool(main["flags"] & 16) or bool(re.search(r"Bold|Black|Heavy|ExtraBold|SemiBold|-[6-9]", main["font"]))
@@ -82,7 +83,7 @@ def analyse(doc_id):
     else:
         raw = [(pno, page.rect.height, page_lines(page), find_tables(page)) for pno, page in enumerate(doc, 1)]
         CACHE.mkdir(parents=True, exist_ok=True)
-        cache.write_bytes(gzip.compress(json.dumps(raw, ensure_ascii=False).encode()))
+        cache.write_bytes(gzip.compress(SURR.sub("", json.dumps(raw, ensure_ascii=False)).encode()))
     for pno, ph, lines, tables in raw:
         pages.append((pno, ph, lines, tables))
         for y0, x0, x1, size, bold, text, bi, y1 in lines:
@@ -192,7 +193,7 @@ def analyse(doc_id):
     res = {"id": doc_id, "pages": len(doc), "body": body, "tiers": {str(k): v for k, v in tiers.items()},
            "toc_source": source, "toc": toc, "blocks": blocks}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"{doc_id}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+    (OUT / f"{doc_id}.json").write_text(SURR.sub("", json.dumps(res, ensure_ascii=False)), encoding="utf-8")
     kinds = collections.Counter(b["k"] for b in blocks)
     return doc_id, f"body={body} tiers={tiers} toc={len(toc)}({source}) {dict(kinds)}"
 
@@ -202,9 +203,14 @@ def main():
     if not ids:
         cat = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
         ids = [d["id"] for d in cat["docs"] if any(f["ext"] == "pdf" for f in d["files"])]
-    with ProcessPoolExecutor() as ex:
-        for doc_id, msg in ex.map(analyse, ids):
-            print(doc_id, msg, flush=True)
+    with ProcessPoolExecutor(max_workers=4) as ex:  # 다 쓰면 PC가 멈춤
+        futs = {ex.submit(analyse, i): i for i in ids}
+        for fut in as_completed(futs):
+            try:
+                doc_id, msg = fut.result()
+                print(doc_id, msg, flush=True)
+            except Exception as err:  # 한 문서가 실패해도 나머지는 계속
+                print(futs[fut], "실패:", repr(err), flush=True)
 
 
 if __name__ == "__main__":
