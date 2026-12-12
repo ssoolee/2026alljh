@@ -42,7 +42,7 @@ def db():
 
 def page_url(doc, n):
     k = math.ceil(n / PER)
-    return f"/docs/{doc}/" + ("" if k == 1 else f"p{k}") + f"#p-{n}"
+    return f"/docs/{doc}/text/" + ("" if k == 1 else f"p{k}") + f"#p-{n}"
 
 
 def doc_label(doc):
