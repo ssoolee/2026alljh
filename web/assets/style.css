@@ -231,8 +231,8 @@ footer{color:var(--sub);font-size:.85rem;padding:2rem 0 3rem;text-align:center;f
   .toc{display:none}
   .hero h1{font-size:1.75rem}
   .dhero h1{font-size:1.5rem}
-  .dh-icon{font-size:2.6rem;top:-.2rem;right:.6rem}
-  .dhero .meta,.dhero h1{padding-right:3.2rem}
+  .dh-icon{font-size:1.9rem;top:0;right:.6rem}
+  .dhero .meta,.dhero h1{padding-right:2.4rem}
   .brand{font-size:.95rem}
   .tb-doc{display:none}.tb-sep{display:none}
   .rb-title{max-width:50vw}
