@@ -314,3 +314,5 @@ footer{color:var(--sub);font-size:.85rem;padding:2rem 0 3rem;text-align:center;f
   .fstep:not(:last-child)::after{content:"⬇";right:auto;left:1.15rem;top:auto;bottom:-1.3rem;transform:none}
 }
 @media print{.hb-chips,.hb-note{display:none}}
+/* 복지업무 길잡이(kswelfare) /guide/ 안에서 */
+.top .pilot{margin:0;padding:6px 14px;background:#fff1f1;color:#c62828;border-top:1px solid #f3c4c4;font-size:.86rem;font-weight:700;text-align:center;line-height:1.45;word-break:keep-all}

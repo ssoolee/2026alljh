@@ -5,15 +5,23 @@
   /docs/<id>/read/<k>    읽기 모드 (목차 단위로 본문을 다시 배치) — data/struct/<id>.json 이 있을 때
   /docs/<id>/text/[pN]   텍스트 보기 (쪽 단위, 검색 색인 대상)
   /docs/<id>/view        원문 낱장 보기 — public/pages/<id>/ 가 있을 때
+
+--target ksw --out <kswelfare>/wf2026/guide : 복지업무 길잡이(kswelfare)의 /guide/ 아래로 빌드한다.
+  링크는 실제 .html 파일 주소로, 원본 파일·쪽 이미지는 2026alljh.web.app 에서 불러온다.
+  길잡이에 이미 있는 자료·합칠 문서·허브 배정은 data/ksw_map.json 에서 정한다.
 """
-import html, json, re, shutil
+import argparse, html, json, re, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
+PAGES = ROOT / "public" / "pages"  # 쪽 이미지(pages.py가 만듦). kswelfare 빌드에서도 여기서 확인한다
 PER = 50  # 텍스트 보기 한 HTML에 담는 쪽 수
 SITE = "2026 복지 사업안내·지침 모음"
 e = html.escape
+
+# ── 빌드 대상 (기본: 2026alljh 단독 사이트) ─────────────────────────────
+KSW = None  # --target ksw 일 때 data/ksw_map.json 내용
 
 # 분야별 색·아이콘
 CAT = {
@@ -51,7 +59,7 @@ def head(title, desc="", cat=None, extra=""):
 <link rel="preload" href="/assets/fonts/Freesentation-8ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
-<style>:root{{--c:{c1};--c2:{c2}}}</style>{extra}
+<style>:root{{--c:{c1};--c2:{c2}}}</style>{su_script()}{extra}
 </head>"""
 
 
@@ -59,12 +67,15 @@ def topbar(d=None):
     doc = ""
     if d:
         doc = (f'<span class="tb-sep">›</span><a class="tb-doc" href="/docs/{d["id"]}/">{e(short(d["title"]))}</a>')
+    brand = ('<a class="brand" href="/index.html">복지업무 길잡이</a><span class="tb-sep">›</span>'
+             '<a class="tb-doc tb-guide" href="/">지침 모음</a>' if KSW else '<a class="brand" href="/"><b>2026</b> 복지 사업안내·지침</a>')
+    pilot = ('<p class="pilot" role="note">시범운영 사이트입니다. 12월 31일 이후 예고 없이 폐쇄·변경될 수 있습니다.</p>' if KSW else "")
     return f"""<header class="top"><div class="wrap">
-<a class="brand" href="/"><b>2026</b> 복지 사업안내·지침</a>{doc}<span class="sp"></span>
+{brand}{doc}<span class="sp"></span>
 <a class="tb-search" href="/#q" title="전체 검색" aria-label="전체 검색">🔍</a>
 <button class="fsbtn" data-fs="-1" title="글자 작게" aria-label="글자 작게">가-</button>
 <button class="fsbtn" data-fs="1" title="글자 크게" aria-label="글자 크게">가+</button>
-</div></header>"""
+</div>{pilot}</header>"""
 
 
 FOOT = """<footer class="wrap">각 부처·기관이 배포한 사업안내·지침을 모아 본문과 원문을 함께 제공합니다.<br>
@@ -101,7 +112,13 @@ def dl_buttons(d, cls="btn"):
         out.append(f'<a class="{cls}" href="/files/{f["key"]}" download="{e(f["name"])}">⬇ 전체 {f["ext"].upper()} <small>({size(f["size"])})</small></a>')
     for f in d["errata"]:
         out.append(f'<a class="{cls} warn" href="/files/{f["key"]}" download="{e(f["name"])}">⬇ 정오표 ({f["ext"].upper()})</a>')
+    for label, files in ALIAS_FILES.get(d["id"], []):  # 이 문서로 합친 다른 판
+        for f in files:
+            out.append(f'<a class="{cls}" href="/files/{f["key"]}" download="{e(f["name"])}">⬇ {e(label)} {f["ext"].upper()} <small>({size(f["size"])})</small></a>')
     return "".join(out)
+
+
+ALIAS_FILES = {}  # 대상 문서 id → [(표시, 파일들)]
 
 
 def text_href(d_id, n=None):
@@ -110,6 +127,55 @@ def text_href(d_id, n=None):
         return f"/docs/{d_id}/text/"
     k = (n - 1) // PER + 1
     return f"/docs/{d_id}/text/" + ("" if k == 1 else f"p{k}") + f"#p-{n}"
+
+
+# ── kswelfare(/guide/) 주소 바꾸기 ─────────────────────────────────────
+def kurl(u):
+    """2026alljh 사이트 주소(/docs/…, /files/…)를 kswelfare /guide/ 주소로 바꾼다. 기본 대상에서는 그대로."""
+    if not KSW or not u.startswith("/"):
+        return u
+    path, sep, h = u.partition("#")
+    h = sep + h
+    if re.match(r"/(files|pages)/", path):
+        return KSW["asset"] + path + h
+    m = re.match(r"/docs/(d\d{3})/(.*)$", path)
+    if m:
+        did, rest = m.groups()
+        if did in KSW["alias"]:
+            did = KSW["alias"][did]["to"]
+        mg = KSW["merge"].get(did)
+        if mg and (rest or did == "d062"):  # 길잡이에 본문이 있는 자료: 본문 주소는 길잡이 앱으로
+            pm = re.search(r"#p-(\d+)", h)
+            return mg["app"] + (mg["anchor"].format(p=int(pm.group(1))) if pm and mg["anchor"] else "")
+        if rest == "":
+            rest = "index.html"
+        elif rest == "text/":
+            rest = "text/index.html"
+        elif not rest.endswith(".html"):
+            rest += ".html"
+        return f"/guide/docs/{did}/{rest}{h}"
+    if path in ("/", ""):
+        return "/guide/index.html" + h
+    if path.startswith(("/assets/", "/pagefind/")):
+        return "/guide" + path + h
+    return u
+
+
+def kfix(html_text):
+    return re.sub(r'((?:href|src)=")(/[^"]*)"', lambda m: m.group(1) + kurl(m.group(2)) + '"', html_text)
+
+
+def su_script():
+    """브라우저 쪽 주소 바꾸기 함수 SU(url). 화면 스크립트(view·app·chat)가 쓴다."""
+    if not KSW:
+        return "<script>window.SU=u=>u</script>"
+    cfg = json.dumps({"a": KSW["asset"], "m": KSW["merge"], "al": {k: v["to"] for k, v in KSW["alias"].items()}}, ensure_ascii=False)
+    return ("<script>window.PF_BASE='/guide/';(()=>{const C=" + cfg + ";window.SU=u=>{if(!u||u[0]!=='/')return u;"
+            "let[p,h='']=u.split(/(?=#)/);if(/^\\/(files|pages)\\//.test(p))return C.a+p+h;"
+            "const m=p.match(/^\\/docs\\/(d\\d{3})\\/(.*)$/);if(m){let d=C.al[m[1]]||m[1],r=m[2];const g=C.m[d];"
+            "if(g&&(r||d==='d062')){const q=h.match(/#p-(\\d+)/);return g.app+(q&&g.anchor?g.anchor.replace(/\\{p(:03d)?\\}/,(x,z)=>z?String(q[1]).padStart(3,'0'):q[1]):'');}"
+            "r=r===''?'index.html':r==='text/'?'text/index.html':/\\.html$/.test(r)?r:r+'.html';return '/guide/docs/'+d+'/'+r+h;}"
+            "if(p==='/'||p==='')return '/guide/index.html'+h;if(/^\\/(assets|pagefind)\\//.test(p))return '/guide'+p+h;return u;};})()</script>")
 
 
 # ── 읽기 모드 구조 ─────────────────────────────────────────────────────
@@ -302,7 +368,7 @@ def doc_nav(d, active, has_read, has_pages, has_hero=False):
 
 def write(path, html_text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(html_text, encoding="utf-8")
+    path.write_text(kfix(html_text) if KSW else html_text, encoding="utf-8")
 
 
 def build_doc(d, txt, st):
@@ -314,7 +380,7 @@ def build_doc(d, txt, st):
     total = len(pages)
     scanned = sum(len(p) for p in pages) == 0
     ocr = set(txt.get("ocr_pages", []))
-    has_pages = (PUB / "pages" / d_id / "1.webp").exists()
+    has_pages = (PAGES / d_id / "1.webp").exists()
     sections, entries = plan_sections(st) if st else ([], [])
     has_read = bool(sections)
     label = ("스캔본" if scanned else f"{total}{unit}") + (" · OCR" if ocr else "")
@@ -339,6 +405,15 @@ def build_doc(d, txt, st):
         toc_html = ('<section class="card2" id="toc"><h2 class="h2c">📑 쪽 구간</h2><div class="parts">' +
                     "".join(f'<a href="{text_href(d_id, (k - 1) * PER + 1)}">{(k - 1) * PER + 1}–{min(k * PER, total)}{unit}</a>'
                             for k in range(1, parts + 1)) + '</div><p class="muted">이 문서는 목차를 자동으로 만들지 못해 쪽 구간으로 보여 줍니다.</p></section>')
+    mg = KSW["merge"].get(d_id) if KSW else None
+    if mg:  # 길잡이에 본문 화면이 이미 있는 자료: 문서 홈(한눈에 보기)만 만들고 본문은 길잡이 앱으로
+        has_read = has_pages = False
+        quick = [f'<a class="qcard" href="{mg["app"]}"><b>📘 본문 보기</b><span>복지업무 길잡이 「{e(mg["name"])}」 화면 (목차·검색·원문)</span></a>',
+                 quick[-1]]
+        toc_html = (f'<section class="card2" id="toc"><h2 class="h2c">📑 본문</h2><p>이 지침의 본문은 복지업무 길잡이의 '
+                    f'「{e(mg["name"])}」 화면에 목차·검색·원문 쪽과 함께 정리되어 있습니다. 위 요약의 쪽 번호도 그 화면의 해당 쪽으로 연결됩니다.</p>'
+                    f'<p><a class="btn pri" href="{mg["app"]}">본문 열기 →</a></p></section>')
+        cover = ""
     sub = f'<div class="dh-acts">{"".join(quick[:1]).replace("qcard", "btn big white")}{dl_buttons(d, "btn big ghost")}</div>'
     write(out / "index.html", f"""{head(d['title'] + ' | ' + SITE, d['title'] + ' — 목차, 읽기 모드, 텍스트, 원문', d['category'])}
 <body class="dochome">{topbar(d)}{doc_hero(d, sub, label)}{doc_nav(d, "home", has_read, has_pages, bool(hb))}
@@ -348,6 +423,8 @@ def build_doc(d, txt, st):
 <aside><div class="quick">{"".join(quick)}</div>{cover}
 <section class="card2" id="dl"><h2 class="h2c">⬇ 원본 내려받기</h2><div class="dl">{dl_buttons(d)}</div></section></aside></div>
 </main>{FOOT}""")
+    if mg:
+        return label, False
 
     # 2) 읽기 모드
     if has_read:
@@ -436,13 +513,13 @@ def build_doc(d, txt, st):
 {errata}
 <div class="layout">{toc}<div>
 <div data-pagefind-body data-pagefind-meta="title:{e(doc_title)}" data-pagefind-filter="doc:{d_id}">
-<span data-pagefind-filter="분야" hidden>{e(d['category'])}</span>{body}</div>
+<span data-pagefind-ignore data-pagefind-filter="분야" hidden>{e(d['category'])}</span>{body}</div>
 {pager}
 </div></div></main>{FOOT}""")
 
     # 4) 원문 낱장
     if has_pages:
-        n_img = len(list((PUB / "pages" / d_id).glob("t*.webp")))
+        n_img = len(list((PAGES / d_id).glob("t*.webp")))
         # 쪽 → 읽기 모드 구간 (원문 보다가 읽기 모드로 넘어갈 때)
         sec_of = {}
         if has_read:
@@ -451,7 +528,7 @@ def build_doc(d, txt, st):
                     sec_of.setdefault(st["blocks"][i]["p"], k)
         write(out / "view.html", f"""{head('원문 낱장 — ' + d['title'] + ' | ' + SITE, d['title'] + ' 원문 쪽별 보기', d['category'])}
 <body class="viewer">{topbar(d)}{doc_nav(d, "view", has_read, has_pages)}
-<main class="wrap" id="view" data-id="{d_id}" data-n="{n_img}" data-per="{PER}" data-pdf="{('/files/' + pdf['key']) if pdf else ''}">
+<main class="wrap" id="view" data-id="{d_id}" data-n="{n_img}" data-per="{PER}" data-pdf="{kurl('/files/' + pdf['key']) if pdf else ''}">
 <div class="vbar">
 <button class="btn" data-go="-1" aria-label="앞 쪽">◀</button>
 <form id="vjump"><input id="vnum" type="number" min="1" max="{n_img}" inputmode="numeric" aria-label="쪽 번호"> <span class="muted">/ {n_img}쪽</span></form>
@@ -533,17 +610,50 @@ def copy_files(cat):
             t.unlink()
 
 
+def hubs_json(cat, info):
+    """kswelfare 포털(제도별 허브·자료실)이 읽는 지침 목록"""
+    out = []
+    for d in cat["docs"]:
+        hb = load_hero(d["id"]) or {}
+        out.append({"id": d["id"], "t": d["title"], "cat": d["category"], "y": d["year"], "hub": KSW["hub"].get(d["id"], ""),
+                    "u": kurl(f"/docs/{d['id']}/"), "n": info[d["id"]][0], "app": KSW["merge"].get(d["id"], {}).get("app", ""),
+                    "sum": hb.get("summary", ""), "crit": [x["t"] for x in hb.get("criteria", [])[:2]]})
+    (PUB / "hubs.json").write_text(json.dumps({"categories": [c for c in cat["categories"] if c in CAT],
+                                               "icons": {c: CAT[c][2] for c in CAT}, "docs": out}, ensure_ascii=False), encoding="utf-8")
+
+
 def main():
+    global PUB, KSW
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--target", choices=["alljh", "ksw"], default="alljh")
+    ap.add_argument("--out", help="--target ksw 일 때 출력 폴더 (예: C:/ai/ksswa_lab-main/wf2026/guide)")
+    a = ap.parse_args()
     cat = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
+    if a.target == "ksw":
+        KSW = json.loads((ROOT / "data" / "ksw_map.json").read_text(encoding="utf-8"))
+        PUB = Path(a.out or ROOT.parent / "ksswa_lab-main" / "wf2026" / "guide").resolve()
+        byid = {d["id"]: d for d in cat["docs"]}
+        for src, al in KSW["alias"].items():
+            ALIAS_FILES.setdefault(al["to"], []).append((al["label"], byid[src]["files"]))
+        cat = {**cat, "docs": [d for d in cat["docs"] if d["id"] not in KSW["alias"]]}
+        shutil.rmtree(PUB, ignore_errors=True)
     for sub in ("docs", "assets", "pagefind"):
         shutil.rmtree(PUB / sub, ignore_errors=True)
     shutil.copytree(ROOT / "web" / "assets", PUB / "assets")
-    copy_files(cat)
+    if not KSW:
+        copy_files(cat)
     info = {}
     for d in cat["docs"]:
         txt = json.loads((ROOT / "data" / "text" / f"{d['id']}.json").read_text(encoding="utf-8"))
+        if KSW and d["id"] in KSW["merge"] and not load_hero(d["id"]):  # 요약 없는 길잡이 자료(복지서비스 책자): 문서 홈 없이 앱으로
+            info[d["id"]] = (f"{len(txt['pages'])}{txt['unit']}", (PAGES / d["id"] / "1.webp").exists())
+            continue
         info[d["id"]] = build_doc(d, txt, load_struct(d["id"]))
     home(cat, info)
+    if KSW:
+        hubs_json(cat, info)
+        print("built", len(cat["docs"]), "docs →", PUB)
+        return
     write(PUB / "404.html", f'{head("페이지 없음 | " + SITE)}<body>{topbar()}<main class="wrap"><h1>페이지를 찾을 수 없습니다</h1><p><a class="btn pri" href="/">처음으로</a></p></main>{FOOT}')
     print("built", len(cat["docs"]), "docs")
 

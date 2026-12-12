@@ -278,7 +278,7 @@ def reply(status, body):
     concurrency=20,
     cpu=1,
     cors=options.CorsOptions(
-        cors_origins=re.compile(r"^(https://2026alljh\.(web\.app|firebaseapp\.com)|http://(localhost|127\.0\.0\.1):\d+)$"),
+        cors_origins=re.compile(r"^(https://(2026alljh|kswelfare)\.(web\.app|firebaseapp\.com)|http://(localhost|127\.0\.0\.1):\d+)$"),
         cors_methods=["post"],
     ),
 )

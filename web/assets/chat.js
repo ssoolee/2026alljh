@@ -34,7 +34,7 @@
   const cite = (s, src) => s.replace(/\[\[(d\d{3}):(\d{1,4})\]\]/g, (_, d, p) => {
     const m = src.find(x => x.doc === d && x.page === +p);
     if (!m) return "";
-    return `<a class="cite" href="${m.url}" title="${esc(m.title)} ${p}${m.unit}">${p}${esc(m.unit)}</a>`;
+    return `<a class="cite" href="${SU(m.url)}" title="${esc(m.title)} ${p}${m.unit}">${p}${esc(m.unit)}</a>`;
   });
   const inline = (s, src) => cite(esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"), src);
   const render = (text, src = []) => {
@@ -62,7 +62,7 @@
     }
     if (src.length) {
       out.push("<div class='srcs'><b>근거</b>" + src.map(s =>
-        `<a href="${s.url}">${esc(s.title)} · ${s.page}${esc(s.unit)}</a>`).join("") + "</div>");
+        `<a href="${SU(s.url)}">${esc(s.title)} · ${s.page}${esc(s.unit)}</a>`).join("") + "</div>");
     }
     return out.join("");
   };

@@ -15,31 +15,31 @@
   for (let i = 1; i <= N; i++) {
     const a = document.createElement("a");
     a.href = "#" + i;
-    a.innerHTML = `<img data-src="/pages/${id}/t${i}.webp" alt="" width="76" height="104">${i}`;
+    a.innerHTML = `<img data-src="${SU(`/pages/${id}/t${i}.webp`)}" alt="" width="76" height="104">${i}`;
     frag.append(a); io.observe(a);
   }
   thumbs.append(frag);
 
   const show = k => {
     n = Math.min(N, Math.max(1, k | 0 || 1));
-    img.src = `/pages/${id}/${n}.webp`;
+    img.src = SU(`/pages/${id}/${n}.webp`);
     img.alt = `원문 ${n}쪽`;
     num.value = n;
     const pdf = document.getElementById("vpdf");
     if (pdf) pdf.href = `${v.dataset.pdf}#page=${n}`;
     const part = Math.ceil(n / PER);
-    document.getElementById("vtext").href = `/docs/${id}/text/${part === 1 ? "" : "p" + part}#p-${n}`;
+    document.getElementById("vtext").href = SU(`/docs/${id}/text/${part === 1 ? "" : "p" + part}#p-${n}`);
     const rd = document.getElementById("vread");
     if (rd) {
       let s = null;
       for (let p = n; p >= 1 && !s; p--) s = window.SEC_OF[p];
-      rd.href = `/docs/${id}/read/${s || 1}#pg-${n}`;
+      rd.href = SU(`/docs/${id}/read/${s || 1}#pg-${n}`);
     }
     [...thumbs.children].forEach((a, i) => a.classList.toggle("on", i + 1 === n));
     const on = thumbs.children[n - 1];
     on && thumbs.scrollTo({ left: on.offsetLeft - thumbs.clientWidth / 2 + 38, behavior: "smooth" });
     // 다음 쪽 미리 불러오기
-    if (n < N) new Image().src = `/pages/${id}/${n + 1}.webp`;
+    if (n < N) new Image().src = SU(`/pages/${id}/${n + 1}.webp`);
     document.title = document.title.replace(/^(\d+쪽 · )?/, `${n}쪽 · `);
   };
   const go = k => { k = Math.min(N, Math.max(1, k | 0 || 1)); if (k !== n) history.replaceState(null, "", "#" + k); show(k); };

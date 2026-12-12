@@ -1,0 +1,108 @@
+{
+ "_doc": "2026alljh를 kswelfare(/guide/)로 빌드할 때의 규칙. merge: 길잡이에 이미 있는 자료(본문 화면 대신 길잡이 앱으로), alias: 다른 문서로 합칠 문서, hub: 문서별 제도 허브",
+ "asset": "https://2026alljh.web.app",
+ "merge": {
+  "d022": {
+   "app": "/basic/index.html",
+   "name": "기초생활보장 사업안내",
+   "anchor": "#p{p:03d}"
+  },
+  "d003": {
+   "app": "/pension/index.html",
+   "name": "기초연금 실무 길잡이",
+   "anchor": "#read/{p}"
+  },
+  "d065": {
+   "app": "/common/index.html",
+   "name": "사회보장급여 공통업무 길잡이",
+   "anchor": "#pg-{p}"
+  },
+  "d062": {
+   "app": "/him/index.html",
+   "name": "나에게 힘이 되는 복지서비스",
+   "anchor": ""
+  }
+ },
+ "alias": {
+  "d023": {
+   "to": "d022",
+   "label": "홈페이지판"
+  },
+  "d006": {
+   "to": "d007",
+   "label": "이전 안(案)"
+  }
+ },
+ "hub": {
+  "d001": "senior",
+  "d004": "senior",
+  "d005": "senior",
+  "d007": "senior",
+  "d008": "senior",
+  "d038": "senior",
+  "d039": "senior",
+  "d040": "senior",
+  "d002": "senior",
+  "d003": "pension",
+  "d009": "outreach",
+  "d033": "outreach",
+  "d056": "outreach",
+  "d057": "outreach",
+  "d058": "outreach",
+  "d059": "outreach",
+  "d060": "outreach",
+  "d061": "outreach",
+  "d064": "outreach",
+  "d065": "outreach",
+  "d066": "outreach",
+  "d067": "outreach",
+  "d068": "outreach",
+  "d069": "outreach",
+  "d073": "outreach",
+  "d074": "outreach",
+  "d010": "disabled",
+  "d011": "disabled",
+  "d012": "disabled",
+  "d013": "disabled",
+  "d014": "disabled",
+  "d015": "disabled",
+  "d016": "disabled",
+  "d017": "disabled",
+  "d018": "disabled",
+  "d019": "disabled",
+  "d020": "disabled",
+  "d021": "basic",
+  "d022": "basic",
+  "d024": "basic",
+  "d025": "basic",
+  "d027": "basic",
+  "d028": "basic",
+  "d036": "basic",
+  "d037": "basic",
+  "d026": "housing",
+  "d029": "urgent",
+  "d030": "urgent",
+  "d032": "urgent",
+  "d031": "near",
+  "d034": "near",
+  "d035": "near",
+  "d051": "near",
+  "d052": "near",
+  "d053": "near",
+  "d054": "near",
+  "d055": "near",
+  "d072": "near",
+  "d041": "child",
+  "d042": "child",
+  "d043": "child",
+  "d044": "child",
+  "d045": "child",
+  "d046": "child",
+  "d047": "child",
+  "d049": "child",
+  "d050": "child",
+  "d048": "single",
+  "d063": "work",
+  "d071": "work"
+ }
+}

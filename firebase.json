@@ -47,8 +47,93 @@
     ],
     "redirects": [
       {
+        "regex": "^/docs/d022/?$",
+        "destination": "https://kswelfare.web.app/guide/docs/d022/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/d022/.+$",
+        "destination": "https://kswelfare.web.app/basic/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/d023/?$",
+        "destination": "https://kswelfare.web.app/guide/docs/d022/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/d023/.+$",
+        "destination": "https://kswelfare.web.app/basic/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/d003/?$",
+        "destination": "https://kswelfare.web.app/guide/docs/d003/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/d003/.+$",
+        "destination": "https://kswelfare.web.app/pension/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/d065/?$",
+        "destination": "https://kswelfare.web.app/guide/docs/d065/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/d065/.+$",
+        "destination": "https://kswelfare.web.app/common/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/d062(?:/.*)?$",
+        "destination": "https://kswelfare.web.app/him/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/d006(?:/.*)?$",
+        "destination": "https://kswelfare.web.app/guide/docs/d007/index.html",
+        "type": 301
+      },
+      {
         "regex": "^/docs/(d\\d{3})/p(\\d+)(?:\\.html)?$",
-        "destination": "/docs/:1/text/p:2",
+        "destination": "https://kswelfare.web.app/guide/docs/:1/text/p:2.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/(d\\d{3})/?$",
+        "destination": "https://kswelfare.web.app/guide/docs/:1/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/(d\\d{3})/read/(\\d+)$",
+        "destination": "https://kswelfare.web.app/guide/docs/:1/read/:2.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/(d\\d{3})/text/?$",
+        "destination": "https://kswelfare.web.app/guide/docs/:1/text/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/(d\\d{3})/text/(p\\d+)$",
+        "destination": "https://kswelfare.web.app/guide/docs/:1/text/:2.html",
+        "type": 301
+      },
+      {
+        "regex": "^/docs/(d\\d{3})/view$",
+        "destination": "https://kswelfare.web.app/guide/docs/:1/view.html",
+        "type": 301
+      },
+      {
+        "regex": "^/(?:index\\.html)?$",
+        "destination": "https://kswelfare.web.app/guide/index.html",
+        "type": 301
+      },
+      {
+        "regex": "^/search$",
+        "destination": "https://kswelfare.web.app/guide/index.html",
         "type": 301
       }
     ]

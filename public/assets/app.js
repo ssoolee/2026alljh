@@ -37,8 +37,8 @@
   let pf;
   const pagefind = async () => {
     if (!pf) {
-      pf = await import("/pagefind/pagefind.js");
-      await pf.options({ excerptLength: 26 });
+      pf = await import(SU("/pagefind/pagefind.js"));
+      await pf.options({ excerptLength: 26, ...(window.PF_BASE ? { baseUrl: window.PF_BASE } : {}) });
     }
     return pf;
   };
@@ -120,7 +120,7 @@
       e.preventDefault();
       const n = Math.max(1, Math.min(+total, parseInt(jump.value, 10) || 1));
       const part = Math.ceil(n / +per);
-      location.href = `/docs/${id}/text/${part === 1 ? "" : "p" + part}#p-${n}`;
+      location.href = SU(`/docs/${id}/text/${part === 1 ? "" : "p" + part}#p-${n}`);
     });
     const fbox = $("#findout");
     $("#findform")?.addEventListener("submit", e => {
@@ -143,12 +143,12 @@
     const m = location.hash.match(/^#p-(\d+)$/);
     if (m) {
       const n = +m[1], part = Math.ceil(n / +dh.dataset.per);
-      location.replace(`/docs/${dh.dataset.id}/text/${part === 1 ? "" : "p" + part}#p-${n}`);
+      location.replace(SU(`/docs/${dh.dataset.id}/text/${part === 1 ? "" : "p" + part}#p-${n}`));
     }
   }
   if (location.hash === "#q") addEventListener("load", () => $("#q")?.focus());
 
   /* 지침 챗봇 */
   const cs = document.createElement("script");
-  cs.src = "/assets/chat.js"; cs.defer = true; document.body.append(cs);
+  cs.src = SU("/assets/chat.js"); cs.defer = true; document.body.append(cs);
 })();
