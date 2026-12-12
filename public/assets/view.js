@@ -43,7 +43,7 @@
     document.title = document.title.replace(/^(\d+쪽 · )?/, `${n}쪽 · `);
   };
   const go = k => { k = Math.min(N, Math.max(1, k | 0 || 1)); if (k !== n) history.replaceState(null, "", "#" + k); show(k); };
-  addEventListener("hashchange", () => show(+location.hash.slice(1)));
+  addEventListener("hashchange", () => { const n = +location.hash.slice(1); if (n) show(n); });  // #tour 같은 글자 주소는 무시
   document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(n + +b.dataset.go)));
   document.getElementById("vjump").addEventListener("submit", e => { e.preventDefault(); go(+num.value); });
   num.addEventListener("change", () => go(+num.value));

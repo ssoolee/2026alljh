@@ -70,7 +70,7 @@ def topbar(d=None):
     brand = ('<a class="brand" href="/index.html">복지업무 길잡이</a><span class="tb-sep">›</span>'
              '<a class="tb-doc tb-guide" href="/">지침 모음</a>' if KSW else '<a class="brand" href="/"><b>2026</b> 복지 사업안내·지침</a>')
     pilot = ('<p class="pilot" role="note">시범운영 사이트입니다. 12월 31일 이후 예고 없이 폐쇄·변경될 수 있습니다.</p>' if KSW else "")
-    tour = ('<a class="tb-tour" href="/index.html#tour"><span aria-hidden="true">👋</span>둘러보기</a>' if KSW else "")
+    tour = ('<a class="tb-tour" href="#tour"><span aria-hidden="true">👋</span>둘러보기</a>' if KSW else "")
     return f"""<header class="top"><div class="wrap">
 {brand}{doc}{tour}<span class="sp"></span>
 <a class="tb-search" href="/#q" title="전체 검색" aria-label="전체 검색">🔍</a>
@@ -176,7 +176,8 @@ def su_script():
             "const m=p.match(/^\\/docs\\/(d\\d{3})\\/(.*)$/);if(m){let d=C.al[m[1]]||m[1],r=m[2];const g=C.m[d];"
             "if(g&&(r||d==='d062')){const q=h.match(/#p-(\\d+)/);return g.app+(q&&g.anchor?g.anchor.replace(/\\{p(:03d)?\\}/,(x,z)=>z?String(q[1]).padStart(3,'0'):q[1]):'');}"
             "r=r===''?'index.html':r==='text/'?'text/index.html':/\\.html$/.test(r)?r:r+'.html';return '/guide/docs/'+d+'/'+r+h;}"
-            "if(p==='/'||p==='')return '/guide/index.html'+h;if(/^\\/(assets|pagefind)\\//.test(p))return '/guide'+p+h;return u;};})()</script>")
+            "if(p==='/'||p==='')return '/guide/index.html'+h;if(/^\\/(assets|pagefind)\\//.test(p))return '/guide'+p+h;return u;};})()</script>"
+            + '<script src="/shared/tour.js" defer></script>')
 
 
 # ── 읽기 모드 구조 ─────────────────────────────────────────────────────
