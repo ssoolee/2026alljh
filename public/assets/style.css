@@ -329,3 +329,12 @@ footer{color:var(--sub);font-size:.85rem;padding:2rem 0 3rem;text-align:center;f
   .tile b{font-size:.84rem;line-height:1.25;min-width:0;word-break:keep-all}
   .tile small{margin-left:auto;font-size:.75rem;flex:none}
 }
+/* kswelfare 머리줄: 둘러보기 단추(첫 화면의 둘러보기로 이동) */
+.tb-tour{display:inline-flex;align-items:center;gap:4px;flex:none;margin-left:.3rem;padding:5px 12px;border-radius:999px;border:1px solid #f0c24b;color:#5a4300;text-decoration:none;font-weight:700;font-size:.85rem;white-space:nowrap;animation:tbTour 1.6s ease-in-out infinite}
+.tb-tour:hover{background:#ffe08a}
+@keyframes tbTour{0%,100%{background:#fff8de;box-shadow:0 0 0 0 rgba(240,180,0,0)}50%{background:#ffe08a;box-shadow:0 0 12px 2px rgba(240,180,0,.55)}}
+@media (prefers-reduced-motion:reduce){.tb-tour{animation:none;background:#ffe08a}}
+@media (max-width:600px){.tb-tour{padding:4px 9px;font-size:.78rem;margin-left:0}}
+@media print{.tb-tour{display:none}}
+.top .fsbtn,.tb-search{flex:none;white-space:nowrap}
+@media (max-width:400px){.top .wrap{gap:.35rem}.brand{font-size:.9rem}.top .fsbtn{padding-left:.45rem;padding-right:.45rem}}

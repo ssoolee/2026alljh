@@ -70,8 +70,9 @@ def topbar(d=None):
     brand = ('<a class="brand" href="/index.html">복지업무 길잡이</a><span class="tb-sep">›</span>'
              '<a class="tb-doc tb-guide" href="/">지침 모음</a>' if KSW else '<a class="brand" href="/"><b>2026</b> 복지 사업안내·지침</a>')
     pilot = ('<p class="pilot" role="note">시범운영 사이트입니다. 12월 31일 이후 예고 없이 폐쇄·변경될 수 있습니다.</p>' if KSW else "")
+    tour = ('<a class="tb-tour" href="/index.html#tour"><span aria-hidden="true">👋</span>둘러보기</a>' if KSW else "")
     return f"""<header class="top"><div class="wrap">
-{brand}{doc}<span class="sp"></span>
+{brand}{doc}{tour}<span class="sp"></span>
 <a class="tb-search" href="/#q" title="전체 검색" aria-label="전체 검색">🔍</a>
 <button class="fsbtn" data-fs="-1" title="글자 작게" aria-label="글자 작게">가-</button>
 <button class="fsbtn" data-fs="1" title="글자 크게" aria-label="글자 크게">가+</button>
