@@ -318,3 +318,6 @@ footer{color:var(--sub);font-size:.85rem;padding:2rem 0 3rem;text-align:center;f
 @media print{.hb-chips,.hb-note{display:none}}
 /* 복지업무 길잡이(kswelfare) /guide/ 안에서 */
 .top .pilot{margin:0;padding:6px 14px;background:#fff1f1;color:#c62828;border-top:1px solid #f3c4c4;font-size:.86rem;font-weight:700;text-align:center;line-height:1.45;word-break:keep-all}
+/* 휴대폰: 문서 머리 단추는 이름만(설명 글은 숨김), 줄바꿈 없이 */
+.dh-acts .btn b{white-space:nowrap}
+@media (max-width:600px){.dh-acts .btn>span{display:none}}
