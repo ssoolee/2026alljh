@@ -101,10 +101,15 @@
     };
     input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(go, 300); });
     $("#qform").addEventListener("submit", e => { e.preventDefault(); clearTimeout(timer); go(); });
-    $$(".tile").forEach(c => c.addEventListener("click", () => {
+    $$(".tile").forEach(c => c.addEventListener("click", ev => {
       cat = c.dataset.cat;
       $$(".tile").forEach(x => x.setAttribute("aria-pressed", x === c));
       filter();
+      // 휴대폰: 분야를 고르면 바로 아래 문서 목록으로 내려간다(주소의 ?cat= 으로 열린 경우는 제외)
+      if (ev.isTrusted && matchMedia("(max-width:800px)").matches) {
+        const first = sections.find(x => !x.hidden);
+        if (first) scrollTo({ top: first.getBoundingClientRect().top + scrollY - ($(".top")?.offsetHeight || 0) - 10, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+      }
     }));
     $$("[data-q]").forEach(b => b.addEventListener("click", () => { input.value = b.dataset.q; go(); }));
     const q0 = new URLSearchParams(location.search).get("q");
