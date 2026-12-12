@@ -100,6 +100,7 @@ h2.sec small{color:var(--sub);font-weight:300;font-size:1rem}
 .dh-icon{position:absolute;right:1rem;top:-.4rem;font-size:5rem;opacity:.9;filter:drop-shadow(0 6px 14px rgba(0,0,0,.2))}
 .dhero .badge{background:rgba(255,255,255,.2);color:#fff}
 .dhero h1{margin:.6rem 0 1rem;font-size:2.1rem;font-weight:900;line-height:1.3;max-width:860px}
+.dhero .meta,.dhero h1{padding-right:6rem}  /* 오른쪽 위 분야 아이콘과 겹치지 않게 */
 .dh-acts{display:flex;flex-wrap:wrap;gap:.5rem}
 .dtabs{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:1rem}
 .dtabs a{padding:.5rem 1rem;border-radius:12px;text-decoration:none;color:var(--sub);font-weight:600;background:#fff;border:1px solid var(--line)}
@@ -230,7 +231,8 @@ footer{color:var(--sub);font-size:.85rem;padding:2rem 0 3rem;text-align:center;f
   .toc{display:none}
   .hero h1{font-size:1.75rem}
   .dhero h1{font-size:1.5rem}
-  .dh-icon{font-size:3rem}
+  .dh-icon{font-size:2.6rem;top:-.2rem;right:.6rem}
+  .dhero .meta,.dhero h1{padding-right:3.2rem}
   .brand{font-size:.95rem}
   .tb-doc{display:none}.tb-sep{display:none}
   .rb-title{max-width:50vw}
