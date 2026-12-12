@@ -321,3 +321,11 @@ footer{color:var(--sub);font-size:.85rem;padding:2rem 0 3rem;text-align:center;f
 /* 휴대폰: 문서 머리 단추는 이름만(설명 글은 숨김), 줄바꿈 없이 */
 .dh-acts .btn b{white-space:nowrap}
 @media (max-width:600px){.dh-acts .btn>span{display:none}}
+/* 휴대폰: 분야 버튼을 작게, 2열로 (아이콘·이름·종수를 한 줄에) */
+@media (max-width:600px){
+  .tiles{grid-template-columns:1fr 1fr;gap:.4rem;margin:1rem 0 .6rem}
+  .tile{flex-direction:row;align-items:center;gap:.35rem;padding:.45rem .6rem;border-radius:12px;min-width:0}
+  .tile .ti{font-size:1.05rem;flex:none}
+  .tile b{font-size:.84rem;line-height:1.25;min-width:0;word-break:keep-all}
+  .tile small{margin-left:auto;font-size:.75rem;flex:none}
+}
